@@ -3,7 +3,7 @@
 ### **UI:**
 
 - More rounded elements
-- Custom cursor blink animations for editor and terminal
+- Custom cursor blink animations and dynamic colors for editor and terminal
 
 ### **Custom crates**:
 
