@@ -1415,7 +1415,7 @@ fn appearance_page() -> SettingsPage {
         ]
     }
 
-    fn cursor_section() -> [SettingsPageItem; 8] {
+    fn cursor_section() -> [SettingsPageItem; 9] {
         [
             SettingsPageItem::SectionHeader("Cursor"),
             SettingsPageItem::SettingItem(SettingItem {
@@ -1491,6 +1491,31 @@ fn appearance_page() -> SettingsPage {
                             .cursor_animation
                             .get_or_insert_default()
                             .blink_style = value;
+                    },
+                }),
+                metadata: None,
+                files: USER,
+            }),
+            SettingsPageItem::SettingItem(SettingItem {
+                title: "Cursor Color Cycle",
+                description: "A list of colors to cycle through on each blink. If empty, uses the default theme color.",
+                field: Box::new(SettingField {
+                    organization_override: None,
+                    json_path: Some("cursor_animation.color_cycle"),
+                    pick: |settings_content| {
+                        settings_content
+                            .editor
+                            .cursor_animation
+                            .as_ref()?
+                            .color_cycle
+                            .as_ref()
+                    },
+                    write: |settings_content, value, _| {
+                        settings_content
+                            .editor
+                            .cursor_animation
+                            .get_or_insert_default()
+                            .color_cycle = value;
                     },
                 }),
                 metadata: None,

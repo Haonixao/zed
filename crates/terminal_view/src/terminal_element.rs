@@ -397,6 +397,7 @@ pub struct TerminalElement {
     focus: FocusHandle,
     focused: bool,
     cursor_opacity: f32,
+    cursor_color: Hsla,
     interactivity: Interactivity,
     mode: TerminalMode,
     block_below_cursor: Option<Rc<BlockProperties>>,
@@ -418,6 +419,7 @@ impl TerminalElement {
         focus: FocusHandle,
         focused: bool,
         cursor_opacity: f32,
+        cursor_color: Hsla,
         block_below_cursor: Option<Rc<BlockProperties>>,
         mode: TerminalMode,
     ) -> TerminalElement {
@@ -428,6 +430,7 @@ impl TerminalElement {
             focused,
             focus: focus.clone(),
             cursor_opacity,
+            cursor_color,
             block_below_cursor,
             mode,
             interactivity: Default::default(),
@@ -1496,6 +1499,7 @@ impl Element for TerminalElement {
                 } else {
                     let focused = self.focused;
                     let cursor_opacity = self.cursor_opacity;
+                    let cursor_color = self.cursor_color;
                     let blink_style = EditorSettings::get_global(cx).cursor_animation.blink_style;
                     ime_cursor_bounds.map(move |bounds| {
                         let (shape, text) = match cursor.shape {
@@ -1513,7 +1517,7 @@ impl Element for TerminalElement {
                             bounds.origin,
                             bounds.size.width,
                             bounds.size.height,
-                            theme.players().local().cursor,
+                            cursor_color,
                             shape,
                             text,
                         );

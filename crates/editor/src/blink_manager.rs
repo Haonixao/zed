@@ -1,4 +1,4 @@
-use gpui::Context;
+use gpui::{Context, Hsla};
 use settings::SettingsStore;
 use std::time::{Duration, Instant};
 
@@ -20,12 +20,17 @@ pub struct BlinkManager {
     phase_started_at: Instant,
     /// Whether the blinking is enabled in the settings.
     blink_enabled_in_settings: fn(&App) -> bool,
+    /// Optional cycle of colors for the cursor.
+    color_cycle: Option<Vec<Hsla>>,
+    /// Current index in the color cycle.
+    color_index: usize,
 }
 
 impl BlinkManager {
     pub fn new(
         blink_interval: Duration,
         blink_enabled_in_settings: fn(&App) -> bool,
+        color_cycle: Option<Vec<Hsla>>,
         cx: &mut Context<Self>,
     ) -> Self {
         // Make sure we blink the cursors if the setting is re-enabled
@@ -42,6 +47,8 @@ impl BlinkManager {
             enabled: false,
             phase_started_at: Instant::now(),
             blink_enabled_in_settings,
+            color_cycle,
+            color_index: 0,
         }
     }
 
@@ -74,6 +81,11 @@ impl BlinkManager {
             if epoch == self.blink_epoch && self.enabled && !self.blinking_paused {
                 self.visible = !self.visible;
                 self.phase_started_at = Instant::now();
+                if let Some(cycle) = &self.color_cycle {
+                    if !cycle.is_empty() {
+                        self.color_index = (self.color_index + 1) % cycle.len();
+                    }
+                }
                 cx.notify();
 
                 let epoch = self.next_blink_epoch();
@@ -122,6 +134,23 @@ impl BlinkManager {
 
     pub fn visible(&self) -> bool {
         self.visible
+    }
+
+    /// Returns the current cursor color, cycling through the configured list
+    /// on each blink phase. Falls back to the default color if no cycle is set.
+    pub fn current_cursor_color(&self, default_color: Hsla) -> Hsla {
+        if let Some(cycle) = &self.color_cycle {
+            if !cycle.is_empty() {
+                return cycle[self.color_index];
+            }
+        }
+        default_color
+    }
+
+    /// Updates the color cycle when settings change.
+    pub fn set_color_cycle(&mut self, color_cycle: Option<Vec<Hsla>>) {
+        self.color_cycle = color_cycle;
+        self.color_index = 0;
     }
 
     /// Returns the cursor opacity (0.0–1.0) based on the current blink

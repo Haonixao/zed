@@ -2,6 +2,7 @@ use std::fmt::Display;
 use std::num;
 
 use collections::HashMap;
+use gpui::Hsla;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use settings_macros::{MergeFrom, with_fallible_options};
@@ -377,6 +378,13 @@ pub struct CursorAnimationSettingsContent {
     ///
     /// Default: fade
     pub blink_style: Option<BlinkStyle>,
+    /// A list of colors to cycle through on each blink phase.
+    /// If provided, the cursor will change to the next color in the list
+    /// on each visibility toggle. If empty or not provided, the default
+    /// theme cursor color is used.
+    ///
+    /// Default: null
+    pub color_cycle: Option<Vec<Hsla>>,
 }
 
 // Toolbar related settings

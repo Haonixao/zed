@@ -1,6 +1,6 @@
 use core::num;
 
-use gpui::App;
+use gpui::{App, Hsla};
 use language::CursorShape;
 use project::project_settings::DiagnosticSeverity;
 pub use settings::{
@@ -74,10 +74,11 @@ pub struct EditorSettings {
     pub file_diff: FileDiffSettings,
 }
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct CursorAnimationSettings {
     pub enabled: bool,
     pub blink_style: BlinkStyle,
+    pub color_cycle: Option<Vec<Hsla>>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -232,6 +233,7 @@ impl Settings for EditorSettings {
             cursor_animation: CursorAnimationSettings {
                 enabled: cursor_animation.enabled.unwrap(),
                 blink_style: cursor_animation.blink_style.unwrap_or_default(),
+                color_cycle: cursor_animation.color_cycle.filter(|c| !c.is_empty()),
             },
             current_line_highlight: editor.current_line_highlight.unwrap(),
             selection_highlight: editor.selection_highlight.unwrap(),

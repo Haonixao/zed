@@ -2070,10 +2070,12 @@ impl Editor {
 
         let selections = SelectionsCollection::new();
 
+        let color_cycle = EditorSettings::get_global(cx).cursor_animation.color_cycle.clone();
         let blink_manager = cx.new(|cx| {
             let mut blink_manager = BlinkManager::new(
                 CURSOR_BLINK_INTERVAL,
                 |cx| EditorSettings::get_global(cx).cursor_blink,
+                color_cycle,
                 cx,
             );
             if is_minimap {
@@ -10382,6 +10384,11 @@ impl Editor {
             }
             self.cursor_shape = editor_settings.cursor_shape.unwrap_or_default();
         }
+
+        let color_cycle = EditorSettings::get_global(cx).cursor_animation.color_cycle.clone();
+        self.blink_manager.update(cx, |manager, _| {
+            manager.set_color_cycle(color_cycle);
+        });
 
         if old_cursor_shape != self.cursor_shape {
             cx.emit(EditorEvent::CursorShapeChanged);

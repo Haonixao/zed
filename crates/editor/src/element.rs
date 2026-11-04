@@ -1160,10 +1160,12 @@ impl EditorElement {
             let mut request_animation_frame = false;
 
             let show_local_cursors = editor.show_local_cursors(window, cx);
-            let blink_opacity = editor.blink_manager.read(cx).cursor_opacity();
+            let blink_manager = editor.blink_manager.read(cx);
+            let blink_opacity = blink_manager.cursor_opacity();
             let blink_fading = blink_opacity > 0.0 && blink_opacity < 1.0;
-            let animation_settings = EditorSettings::get_global(cx).cursor_animation;
-            let animation_enabled = animation_settings.enabled && !cx.reduce_motion();
+            let default_cursor_color = cx.theme().players().local().cursor;
+            let cursor_color = blink_manager.current_cursor_color(default_cursor_color);
+            let animation_enabled = EditorSettings::get_global(cx).cursor_animation.enabled && !cx.reduce_motion();
             let animation_context = animation_enabled.then(|| {
                 (
                     CursorViewport::new(
@@ -1325,7 +1327,7 @@ impl EditorElement {
                     }
 
                     let mut cursor = CursorLayout {
-                        color: player_color.cursor,
+                        color: cursor_color,
                         block_width,
                         origin: point(x, y),
                         line_height,

@@ -10,9 +10,9 @@ use editor::{
 };
 use gpui::{
     Action, AnyElement, App, ClipboardEntry, Corners, DismissEvent, Entity, EventEmitter,
-    ExternalPaths, FocusHandle, Focusable, Font, KeyContext, KeyDownEvent, Keystroke, MouseButton,
-    MouseDownEvent, Pixels, Point as GpuiPoint, Rems, Render, ScrollWheelEvent, Styled,
-    Subscription, Task, TaskExt, WeakEntity, actions, anchored, deferred, div,
+    ExternalPaths, FocusHandle, Focusable, Font, Hsla, KeyContext, KeyDownEvent, Keystroke,
+    MouseButton, MouseDownEvent, Pixels, Point as GpuiPoint, Rems, Render, ScrollWheelEvent,
+    Styled, Subscription, Task, TaskExt, WeakEntity, actions, anchored, deferred, div,
 };
 use menu;
 use persistence::TerminalDb;
@@ -266,6 +266,7 @@ impl TerminalView {
 
         let scroll_handle = TerminalScrollHandle::new(terminal.read(cx));
 
+        let color_cycle = EditorSettings::get_global(cx).cursor_animation.color_cycle.clone();
         let blink_manager = cx.new(|cx| {
             BlinkManager::new(
                 CURSOR_BLINK_INTERVAL,
@@ -275,6 +276,7 @@ impl TerminalView {
                         TerminalBlink::Off
                     )
                 },
+                color_cycle,
                 cx,
             )
         });
@@ -931,6 +933,13 @@ impl TerminalView {
         }
     }
 
+    /// Returns the current cursor color for the terminal, factoring in the
+    /// configured color cycle.
+    pub fn cursor_color(&self, cx: &mut Context<Self>) -> Hsla {
+        let default_color = cx.theme().players().local().cursor;
+        self.blink_manager.read(cx).current_cursor_color(default_color)
+    }
+
     pub fn pause_cursor_blinking(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.blink_manager.update(cx, BlinkManager::pause_blinking);
     }
@@ -1523,6 +1532,7 @@ impl Render for TerminalView {
                         self.focus_handle.clone(),
                         focused,
                         self.cursor_opacity(focused, cx),
+                        self.cursor_color(cx),
                         self.block_below_cursor.clone(),
                         self.mode.clone(),
                     ))
