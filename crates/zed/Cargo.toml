@@ -64,6 +64,7 @@ path = "src/visual_test_runner.rs"
 required-features = ["visual-tests"]
 
 [dependencies]
+database_viewer = { workspace = true }
 docker_panel = { workspace = true }
 acp_thread.workspace = true
 acp_tools.workspace = true

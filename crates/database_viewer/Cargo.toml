@@ -1,0 +1,21 @@
+[package]
+name = "database_viewer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+gpui = { workspace = true }
+workspace = { workspace = true }
+ui = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+ui_input = { workspace = true }
+uuid = { version = "1", features = ["v4"] }
+fs = { workspace = true }
+task = { workspace = true }
+terminal_view = { workspace = true }

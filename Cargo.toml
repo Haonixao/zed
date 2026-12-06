@@ -55,6 +55,7 @@ members = [
     "crates/debugger_ui",
     "crates/deepseek",
     "crates/dev_container",
+    "crates/database_viewer",
     "crates/diagnostics",
     "crates/docker_panel",
     "crates/docs_preprocessor",
@@ -500,6 +501,7 @@ theme_settings = { path = "crates/theme_settings" }
 time_format = { path = "crates/time_format" }
 title_bar = { path = "crates/title_bar" }
 toolchain_selector = { path = "crates/toolchain_selector" }
+database_viewer = { path = "crates/database_viewer" }
 ui = { path = "crates/ui" }
 ui_input = { path = "crates/ui_input" }
 ui_macros = { path = "crates/ui_macros" }

@@ -170,6 +170,7 @@ actions!(
 );
 
 use docker_panel;
+use database_viewer;
 
 /// Serializes the window's most recent accessibility tree to JSON for the
 /// `dev: dump/copy accessibility tree` actions, falling back to a friendly
@@ -334,6 +335,7 @@ pub fn init(cx: &mut App) {
         open_about_window(cx);
     });
     docker_panel::init(cx);
+    database_viewer::init(cx);
 }
 
 fn bind_on_window_closed(cx: &mut App) -> Option<gpui::Subscription> {
